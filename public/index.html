@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>X FITNESS — Login</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="form-container" id="container">
+
+  <div class="toggle-box"></div>
+
+  <div class="info-panel">
+    <div class="content-box">
+      
+      <div class="info-content login-content">
+        <h2>Welcome<br>Back!</h2>
+        <p>
+          We are happy to have you with us again.
+          If you need anything, we are here to help.
+        </p>
+      </div>
+
+      <div class="info-content register-content">
+        <h2>Join<br>Us Now!</h2>
+        <p>
+          Start your fitness journey with us today.
+          Create an account to get full access.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LOGIN PANEL -->
+  <div class="form-panel login-panel">
+    <h1>Login</h1>
+
+    <div class="input-group">
+      <label>Username</label>
+      <input type="text" id="login-username" placeholder="Enter username" />
+      <i class="fa-regular fa-user"></i>
+    </div>
+
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="Enter password" />
+      <i class="fa-solid fa-lock"></i>
+    </div>
+
+    <div id="login-err" class="error-msg"></div>
+
+    <button class="btn" onclick="doLogin()">
+      <span id="login-btn-text">Login</span>
+    </button>
+
+    <p class="switch-text">
+      Don't have an account?
+      <span onclick="toggleForm()">Sign Up</span>
+    </p>
+  </div>
+
+  <!-- REGISTER PANEL -->
+  <div class="form-panel register-panel">
+    <h1>Sign Up</h1>
+
+    <div class="input-group">
+      <label>Full Name</label>
+      <input type="text" id="reg-name" placeholder="Enter full name" />
+      <i class="fa-regular fa-user"></i>
+    </div>
+
+    <div class="input-group">
+      <label>Email</label>
+      <input type="email" id="reg-email" placeholder="Enter email (optional)" />
+      <i class="fa-regular fa-envelope"></i>
+    </div>
+
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" id="reg-password" placeholder="Enter password" />
+      <i class="fa-solid fa-lock"></i>
+    </div>
+
+    <div id="reg-err" class="error-msg"></div>
+
+    <button class="btn" onclick="doRegister()">
+      <span id="reg-btn-text">Register</span>
+    </button>
+
+    <p class="switch-text">
+      Already have an account?
+      <span onclick="toggleForm()">Login</span>
+    </p>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

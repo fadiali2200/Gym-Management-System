@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>X FITNESS — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="dashboard.css"/>
+  <style>
+    /* ── Extra styles for new features ── */
+    .tabs { display:flex; gap:8px; margin-bottom:16px; }
+    .tab-btn { padding:8px 20px; border:none; border-radius:6px; background:var(--surface); color:var(--muted); cursor:pointer; font-family:Poppins,sans-serif; font-size:0.85rem; transition:.2s; }
+    .tab-btn.active { background:var(--accent); color:#fff; }
+    .salary-row { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.05); }
+    .salary-name { font-weight:600; font-size:.9rem; }
+    .salary-amount { color:var(--accent); font-weight:700; }
+    .salary-status-paid { color:#4ade80; font-size:.78rem; }
+    .salary-status-pending { color:#fbbf24; font-size:.78rem; }
+    .pay-btn { padding:4px 12px; background:var(--accent); color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:.75rem; }
+    .pay-btn:hover { background:#b91c1c; }
+
+    /* Receipt Modal */
+    .receipt-modal { display:none; position:fixed; top:0;left:0;right:0;bottom:0; background:rgba(0,0,0,.7); z-index:9999; align-items:center; justify-content:center; }
+    .receipt-modal.show { display:flex; }
+    .receipt-box { background:#fff; color:#111; border-radius:12px; padding:32px; max-width:420px; width:90%; font-family:'Courier New',monospace; }
+    .receipt-header { text-align:center; border-bottom:2px dashed #ccc; padding-bottom:16px; margin-bottom:16px; }
+    .receipt-header h2 { font-size:1.8rem; font-family:'Bebas Neue',cursive; letter-spacing:2px; }
+    .receipt-header p { font-size:.8rem; color:#555; margin:2px 0; }
+    .receipt-row { display:flex; justify-content:space-between; padding:4px 0; font-size:.85rem; }
+    .receipt-row strong { color:#333; }
+    .receipt-total { border-top:2px dashed #ccc; margin-top:12px; padding-top:12px; font-weight:bold; font-size:1rem; display:flex; justify-content:space-between; }
+    .receipt-footer { text-align:center; margin-top:16px; font-size:.75rem; color:#888; border-top:1px solid #eee; padding-top:10px; }
+    .receipt-actions { display:flex; gap:8px; margin-top:16px; }
+    .receipt-actions button { flex:1; padding:10px; border:none; border-radius:6px; cursor:pointer; font-size:.85rem; font-weight:600; }
+    .btn-print { background:#1e293b; color:#fff; }
+    .btn-close-receipt { background:#ef4444; color:#fff; }
+
+    /* Notification Panel */
+    .notif-panel { display:none; position:fixed; top:70px;right:24px; background:var(--card); border:1px solid rgba(255,255,255,.08); border-radius:12px; width:340px; z-index:1000; padding:16px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+    .notif-panel.show { display:block; }
+    .notif-panel-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .notif-panel-header h4 { font-size:.9rem; font-weight:600; }
+    .notif-close { cursor:pointer; color:var(--muted); font-size:1.1rem; }
+    .notif-item { display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.05); }
+    .notif-icon { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.75rem; flex-shrink:0; }
+    .notif-icon.exp { background:rgba(239,68,68,.15); color:#ef4444; }
+    .notif-icon.pend { background:rgba(251,191,36,.15); color:#fbbf24; }
+    .notif-text { font-size:.8rem; }
+    .notif-text strong { display:block; color:var(--text); }
+    .notif-text span { color:var(--muted); }
+    .notif-send-btn { width:100%; margin-top:10px; padding:8px; background:var(--accent); color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:.82rem; }
+
+    /* ══════════════════════════════════
+       SETTINGS PAGE STYLES
+    ══════════════════════════════════ */
+    .settings-layout { display:grid; grid-template-columns:230px 1fr; gap:20px; align-items:start; }
+    .settings-sidenav { background:var(--card); border-radius:12px; padding:10px; position:sticky; top:20px; border:1px solid rgba(255,255,255,.06); }
+    .settings-nav-item { display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:8px; cursor:pointer; color:var(--muted); font-size:.85rem; font-weight:500; transition:.2s; }
+    .settings-nav-item:hover { background:rgba(255,255,255,.05); color:var(--text); }
+    .settings-nav-item.active { background:rgba(220,38,38,.15); color:var(--accent); }
+    .settings-nav-item i { width:18px; text-align:center; }
+    .settings-content { display:flex; flex-direction:column; gap:0; }
+    .settings-panel { display:none; flex-direction:column; gap:18px; }
+    .settings-panel.active { display:flex; }
+    .settings-panel-header { display:flex; align-items:center; gap:14px; background:var(--card); border-radius:12px; padding:20px; border:1px solid rgba(255,255,255,.06); margin-bottom:2px; }
+    .settings-panel-header > i { font-size:1.8rem; color:var(--accent); }
+    .settings-panel-header h3 { font-size:1.1rem; font-weight:700; margin:0 0 2px; }
+    .settings-panel-header p { font-size:.8rem; color:var(--muted); margin:0; }
+    .settings-section { background:var(--card); border-radius:12px; padding:20px; border:1px solid rgba(255,255,255,.06); }
+    .settings-section-title { font-size:.82rem; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:.08em; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+    .btn-settings-save { padding:8px 18px; background:var(--accent); color:#fff; border:none; border-radius:7px; cursor:pointer; font-size:.82rem; font-weight:600; transition:.2s; margin-top:10px; }
+    .btn-settings-save:hover { background:#b91c1c; }
+    .btn-settings-outline { padding:8px 18px; background:transparent; color:var(--accent); border:1.5px solid var(--accent); border-radius:7px; cursor:pointer; font-size:.82rem; font-weight:600; transition:.2s; margin-top:10px; }
+    .btn-settings-outline:hover { background:rgba(220,38,38,.1); }
+    .settings-save-row { padding-top:4px; }
+
+    /* Toggle Switch */
+    .toggle-row { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.04); }
+    .toggle-row:last-child { border-bottom:none; }
+    .toggle-info span { font-size:.88rem; font-weight:600; display:block; }
+    .toggle-info small { color:var(--muted); font-size:.75rem; }
+    .toggle-switch { position:relative; display:inline-block; width:44px; height:24px; flex-shrink:0; }
+    .toggle-switch input { opacity:0; width:0; height:0; }
+    .toggle-slider { position:absolute; cursor:pointer; top:0;left:0;right:0;bottom:0; background:rgba(255,255,255,.15); border-radius:24px; transition:.3s; }
+    .toggle-slider:before { position:absolute; content:""; height:18px; width:18px; left:3px; bottom:3px; background:white; border-radius:50%; transition:.3s; }
+    .toggle-switch input:checked + .toggle-slider { background:var(--accent); }
+    .toggle-switch input:checked + .toggle-slider:before { transform:translateX(20px); }
+
+    /* Fee Table */
+    .fee-table { display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+    .fee-header { font-size:.75rem; color:var(--muted); font-weight:700; text-transform:uppercase; }
+    .fee-row { display:grid; grid-template-columns:1fr 1fr 1fr 40px; gap:8px; align-items:center; }
+    .fee-input { width:100%; padding:7px 10px; background:var(--surface); border:1px solid rgba(255,255,255,.08); border-radius:6px; color:var(--text); font-size:.82rem; font-family:Poppins,sans-serif; }
+    .fee-del-btn { background:rgba(239,68,68,.15); color:#ef4444; border:none; border-radius:6px; width:32px; height:32px; cursor:pointer; font-size:.8rem; transition:.2s; }
+    .fee-del-btn:hover { background:rgba(239,68,68,.3); }
+
+    /* Login Activity */
+    .login-activity-list { display:flex; flex-direction:column; gap:8px; }
+    .activity-entry { display:flex; align-items:center; gap:12px; padding:10px 12px; background:rgba(255,255,255,.03); border-radius:8px; border:1px solid rgba(255,255,255,.05); }
+    .act-icon { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.85rem; flex-shrink:0; }
+    .act-icon.success { background:rgba(74,222,128,.12); color:#4ade80; }
+    .act-icon.fail { background:rgba(239,68,68,.12); color:#ef4444; }
+    .act-info { flex:1; }
+    .act-info strong { display:block; font-size:.85rem; font-weight:600; }
+    .act-info span { font-size:.75rem; color:var(--muted); }
+    .act-badge { padding:2px 8px; border-radius:20px; font-size:.7rem; font-weight:700; }
+    .act-badge.current { background:rgba(74,222,128,.15); color:#4ade80; }
+    .act-badge.danger { background:rgba(239,68,68,.15); color:#ef4444; }
+
+    /* Danger Zone */
+    .danger-zone-card { display:flex; align-items:center; justify-content:space-between; gap:16px; background:rgba(239,68,68,.06); border:1px solid rgba(239,68,68,.15); border-radius:10px; padding:16px; }
+    .warning-card { background:rgba(251,191,36,.06); border-color:rgba(251,191,36,.2); }
+    .danger-info { display:flex; gap:12px; align-items:flex-start; flex:1; }
+    .danger-info > i { font-size:1.3rem; color:#ef4444; flex-shrink:0; margin-top:2px; }
+    .danger-info strong { display:block; font-size:.88rem; font-weight:700; }
+    .danger-info p { font-size:.78rem; color:var(--muted); margin:4px 0 0; }
+    .btn-danger { padding:9px 18px; background:#dc2626; color:#fff; border:none; border-radius:8px; cursor:pointer; font-size:.82rem; font-weight:700; transition:.2s; white-space:nowrap; flex-shrink:0; }
+    .btn-danger:hover { background:#b91c1c; }
+
+    /* Password strength */
+    .password-strength { display:flex; align-items:center; gap:10px; margin-top:8px; }
+    .pwd-bar { flex:1; height:5px; background:rgba(255,255,255,.1); border-radius:4px; overflow:hidden; }
+    .pwd-fill { height:100%; border-radius:4px; transition:width .3s, background .3s; width:0; background:#ef4444; }
+
+    /* Backup */
+    .backup-status-card { display:flex; align-items:center; justify-content:space-between; background:rgba(74,222,128,.07); border:1px solid rgba(74,222,128,.15); border-radius:10px; padding:14px 16px; }
+    .backup-status-info { display:flex; align-items:center; gap:12px; }
+    .backup-status-info strong { display:block; font-size:.88rem; }
+    .backup-status-info span { font-size:.78rem; color:var(--muted); }
+    .backup-size { font-size:.85rem; color:var(--muted); }
+    .backup-actions { display:flex; gap:10px; margin-top:14px; }
+    .btn-backup { padding:9px 18px; background:var(--accent); color:#fff; border:none; border-radius:8px; cursor:pointer; font-size:.82rem; font-weight:600; transition:.2s; }
+    .btn-backup:hover { background:#b91c1c; }
+    .btn-backup-outline { padding:9px 18px; background:transparent; color:var(--accent); border:1.5px solid var(--accent); border-radius:8px; cursor:pointer; font-size:.82rem; font-weight:600; transition:.2s; }
+    .btn-backup-outline:hover { background:rgba(220,38,38,.1); }
+    .restore-upload-area { border:2px dashed rgba(255,255,255,.12); border-radius:10px; padding:30px; text-align:center; cursor:pointer; transition:.2s; margin-top:12px; }
+    .restore-upload-area:hover { border-color:var(--accent); background:rgba(220,38,38,.04); }
+    .restore-upload-area i { font-size:2rem; color:var(--muted); margin-bottom:8px; }
+    .restore-upload-area p { font-size:.85rem; color:var(--muted); margin:4px 0; }
+    .restore-upload-area small { font-size:.75rem; color:rgba(255,255,255,.3); }
+
+    /* Export Grid */
+    .export-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:4px; }
+    .export-card { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:16px; text-align:center; cursor:pointer; transition:.2s; }
+    .export-card:hover { border-color:var(--accent); background:rgba(220,38,38,.08); transform:translateY(-2px); }
+    .export-card i { font-size:1.4rem; color:var(--accent); display:block; margin-bottom:8px; }
+    .export-card span { display:block; font-size:.82rem; font-weight:600; }
+    .export-card small { font-size:.72rem; color:var(--muted); }
+
+    /* Invoice Preview */
+    .invoice-preview-box { background:#fff; color:#111; border-radius:10px; padding:20px; font-family:'Courier New',monospace; max-width:340px; }
+    .inv-prev-header { display:flex; justify-content:space-between; align-items:center; border-bottom:2px dashed #ddd; padding-bottom:12px; margin-bottom:12px; }
+    .inv-prev-logo { font-family:'Bebas Neue',cursive; font-size:1.5rem; letter-spacing:2px; color:#111; }
+    .inv-prev-logo span { color:#dc2626; }
+    .inv-prev-title { font-size:.7rem; color:#888; text-transform:uppercase; }
+    .inv-prev-num { font-size:.9rem; font-weight:700; }
+    .inv-prev-row { display:flex; justify-content:space-between; font-size:.8rem; padding:3px 0; color:#444; }
+    .inv-prev-total { font-weight:700; font-size:.9rem; border-top:1px solid #ddd; margin-top:8px; padding-top:8px; color:#111; }
+    .inv-prev-footer { text-align:center; font-size:.7rem; color:#888; margin-top:10px; border-top:1px dashed #ddd; padding-top:8px; }
+
+    /* Textarea in settings */
+    #page-settings textarea { width:100%; padding:10px 12px; background:var(--surface); border:1px solid rgba(255,255,255,.08); border-radius:8px; color:var(--text); font-size:.82rem; font-family:Poppins,sans-serif; resize:vertical; }
+
+    /* Online Payment Modal */
+    .payment-methods { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+    .pmethod { padding:14px; border:2px solid rgba(255,255,255,.1); border-radius:8px; cursor:pointer; text-align:center; transition:.2s; }
+    .pmethod:hover, .pmethod.selected { border-color:var(--accent); background:rgba(220,38,38,.1); }
+    .pmethod i { font-size:1.4rem; display:block; margin-bottom:6px; color:var(--accent); }
+    .pmethod span { font-size:.78rem; color:var(--muted); }
+
+    /* Recent activity combined */
+    .activity-tabs { display:flex; gap:6px; margin-bottom:12px; }
+    .activity-tab { padding:5px 14px; border-radius:20px; background:rgba(255,255,255,.06); color:var(--muted); cursor:pointer; font-size:.78rem; border:none; }
+    .activity-tab.active { background:var(--accent); color:#fff; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <h1>X<span>FITNESS</span></h1>
+    <div class="logo-sub">Management System</div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard', this)">
+      <i class="fa-solid fa-gauge-high"></i> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('members', this)">
+      <i class="fa-solid fa-users"></i> Member Management
+    </div>
+    <div class="nav-item" onclick="showPage('attendance', this)">
+      <i class="fa-solid fa-calendar-check"></i> Attendance
+    </div>
+    <div class="nav-item" onclick="showPage('trainers', this)">
+      <i class="fa-solid fa-dumbbell"></i> Trainer Management
+    </div>
+
+    <div class="nav-label">Finance</div>
+    <div class="nav-item" onclick="showPage('finance', this)">
+      <i class="fa-solid fa-wallet"></i> Financial Ledger
+    </div>
+
+    <div class="nav-label">Health</div>
+    <div class="nav-item" onclick="showPage('health', this)">
+      <i class="fa-solid fa-heart-pulse"></i> Health Analytics
+    </div>
+
+    <div class="nav-label">System</div>
+    <div class="nav-item" onclick="showPage('settings', this)">
+      <i class="fa-solid fa-gear"></i> Settings
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">AD</div>
+      <div class="user-info">
+        <div class="name">Admin</div>
+        <div class="role">Super Admin</div>
+      </div>
+      <i class="fa-solid fa-right-from-bracket logout-btn" onclick="localStorage.removeItem('xfit_token');localStorage.removeItem('xfit_user');window.location.href='/'" title="Logout"></i>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h2 id="page-title">DASHBOARD</h2>
+      <p id="page-sub">Welcome back, Admin — Here's today's overview</p>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input id="search-input" type="text" placeholder="Search members or trainers..." oninput="handleGlobalSearch(this.value)"/>
+      </div>
+      <div class="notif-btn" onclick="toggleNotifPanel()">
+        <i class="fa-solid fa-bell"></i>
+        <div class="badge" id="notif-badge">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Panel -->
+  <div class="notif-panel" id="notif-panel">
+    <div class="notif-panel-header">
+      <h4><i class="fa-solid fa-bell"></i> Notifications</h4>
+      <span class="notif-close" onclick="toggleNotifPanel()">✕</span>
+    </div>
+    <div id="notif-items-list"></div>
+    <button class="notif-send-btn" onclick="sendExpiryNotifications()">
+      <i class="fa-solid fa-paper-plane"></i> Send Expiry Alerts (Email/SMS)
+    </button>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+          <div class="stat-value" id="total-members-stat">0</div>
+          <div class="stat-label">Total Members</div>
+          <div class="stat-change up"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-user-check"></i></div>
+          <div class="stat-value" id="active-members-stat">0</div>
+          <div class="stat-label">Active Members</div>
+          <div class="stat-change up"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+          <div class="stat-value" id="monthly-revenue-stat">Rs 0</div>
+          <div class="stat-label">Monthly Revenue</div>
+          <div class="stat-change up"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div class="stat-value" id="expired-members-stat">0</div>
+          <div class="stat-label">Expired Memberships</div>
+          <div class="stat-change down"></div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Monthly Revenue</span>
+            <span class="card-action">View Report</span>
+          </div>
+          <div class="mini-chart">
+            <div class="bar" style="height:0"></div>
+            <div class="bar" style="height:0"></div>
+            <div class="bar" style="height:0"></div>
+            <div class="bar" style="height:0"></div>
+            <div class="bar" style="height:0"></div>
+            <div class="bar" style="height:0"></div>
+            <div class="bar highlight" style="height:0"></div>
+          </div>
+          <div class="chart-labels">
+            <span>Jan</span><span>Feb</span><span>Mar</span>
+            <span>Apr</span><span>May</span><span>Jun</span><span>Jul</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Membership Tiers</span></div>
+          <div class="tier-row">
+            <div class="tier-left">
+              <div class="tier-dot" style="background:#fbbf24"></div>
+              <div><div class="tier-name">VIP</div><div class="tier-count" id="dashboard-vip-count">0 members</div></div>
+            </div>
+            <div class="tier-amount" id="dashboard-vip-amount" style="color:#fbbf24">Rs 0 / mo</div>
+          </div>
+          <div class="tier-row">
+            <div class="tier-left">
+              <div class="tier-dot" style="background:#f97316"></div>
+              <div><div class="tier-name">Gold</div><div class="tier-count" id="dashboard-gold-count">0 members</div></div>
+            </div>
+            <div class="tier-amount" id="dashboard-gold-amount" style="color:#f97316">Rs 0 / mo</div>
+          </div>
+          <div class="tier-row">
+            <div class="tier-left">
+              <div class="tier-dot" style="background:#60a5fa"></div>
+              <div><div class="tier-name">Basic</div><div class="tier-count" id="dashboard-basic-count">0 members</div></div>
+            </div>
+            <div class="tier-amount" id="dashboard-basic-amount" style="color:#60a5fa">Rs 0 / mo</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT ACTIVITY — Members + Trainers combined -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Recent Activity</span>
+          <span class="card-action" onclick="showPage('members', null)">View All Members</span>
+        </div>
+        <div class="activity-tabs">
+          <button class="activity-tab active" onclick="switchRecentTab('members', this)">Members</button>
+          <button class="activity-tab" onclick="switchRecentTab('trainers', this)">Trainers</button>
+        </div>
+        <!-- Members Table -->
+        <div id="recent-tab-members">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Membership</th><th>Trainer</th><th>Fee Due</th><th>Status</th><th>Control</th></tr>
+            </thead>
+            <tbody id="recent-members-list"></tbody>
+          </table>
+        </div>
+        <!-- Trainers Table -->
+        <div id="recent-tab-trainers" style="display:none">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Specialization</th><th>Phone</th><th>Salary</th><th>Status</th></tr>
+            </thead>
+            <tbody id="recent-trainers-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MEMBERS ===== -->
+    <div class="page" id="page-members">
+      <div class="page-header">
+        <h2>Member Management</h2>
+        <p>Register new members and manage existing profiles</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Register New Member</span></div>
+          <div class="form-row">
+            <div class="form-group"><label>Full Name</label><input type="text" id="m-name" placeholder="Enter full name"/></div>
+            <div class="form-group"><label>Phone</label><input type="text" id="m-phone" placeholder="Enter phone number"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Membership Tier</label>
+              <select id="m-tier"><option value="Basic">Basic</option><option value="Gold">Gold</option><option value="VIP">VIP</option></select>
+            </div>
+            <div class="form-group">
+              <label>Assign Trainer</label>
+              <select id="m-trainer"><option value="">Select trainer</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Join Date</label><input type="date" id="m-join-date"/></div>
+            <div class="form-group"><label>Email (for notifications)</label><input type="email" id="m-email" placeholder="member@email.com"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>CNIC</label><input type="text" id="m-cnic" placeholder="XXXXX-XXXXXXX-X"/></div>
+          </div>
+          <button class="btn-red" onclick="addMember()"><i class="fa-solid fa-plus"></i> Register Member</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Membership Status</span></div>
+          <div class="progress-item">
+            <div class="progress-top"><span>Active Members</span><span id="member-status-active" style="color:var(--muted)">0</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="progress-active" style="width:0"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-top"><span>VIP</span><span id="member-status-vip" style="color:var(--muted)">0</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="progress-vip" style="width:0"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-top"><span>Gold</span><span id="member-status-gold" style="color:var(--muted)">0</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="progress-gold" style="width:0"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-top"><span>Basic</span><span id="member-status-basic" style="color:var(--muted)">0</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="progress-basic" style="width:0"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-header">
+          <span class="card-title">All Members</span>
+          <input type="text" id="member-search" placeholder="Search by name, phone, tier..." style="padding:6px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:var(--surface);color:var(--text);font-size:.82rem;width:220px;" oninput="filterMemberTable(this.value)"/>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Tier</th><th>Trainer</th><th>Join Date</th><th>Fee</th><th>Status</th><th>Control</th></tr></thead>
+          <tbody id="all-members-list"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== ATTENDANCE ===== -->
+    <div class="page" id="page-attendance">
+      <div class="page-header">
+        <h2>Attendance</h2>
+        <p>Mark and track member & trainer daily attendance</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchAttTab('member', this)">Members Attendance</button>
+        <button class="tab-btn" onclick="switchAttTab('trainer', this)">Trainers Attendance</button>
+      </div>
+
+      <!-- Member Attendance -->
+      <div id="att-member-section">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Mark Member Attendance</span></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Member</label>
+                <select id="att-name"><option value="">Select member</option></select>
+              </div>
+              <div class="form-group">
+                <label>Status</label>
+                <select id="att-status">
+                  <option value="Present">Present</option>
+                  <option value="Absent">Absent</option>
+                  <option value="Late">Late</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn-red" onclick="markAttendance('Member')">Submit Attendance</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">Today's Member Summary</span></div>
+            <div class="tier-row">
+              <span class="tier-left"><i class="fa-solid fa-circle tier-dot" style="background:#4ade80"></i> Present</span>
+              <span class="tier-amount" id="attendance-present-count">0</span>
+            </div>
+            <div class="tier-row">
+              <span class="tier-left"><i class="fa-solid fa-circle tier-dot" style="background:#ef4444"></i> Absent</span>
+              <span class="tier-amount" id="attendance-absent-count">0</span>
+            </div>
+            <div class="tier-row">
+              <span class="tier-left"><i class="fa-solid fa-circle tier-dot" style="background:#f0f0f0"></i> Total</span>
+              <span class="tier-amount" id="attendance-total-count">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px">
+          <div class="card-header"><span class="card-title">Member Attendance Logs</span></div>
+          <table>
+            <thead><tr><th>Member</th><th>Time In</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="attendance-list"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Trainer Attendance -->
+      <div id="att-trainer-section" style="display:none">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Mark Trainer Attendance</span></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Trainer</label>
+                <select id="att-trainer-name"><option value="">Select trainer</option></select>
+              </div>
+              <div class="form-group">
+                <label>Status</label>
+                <select id="att-trainer-status">
+                  <option value="Present">Present</option>
+                  <option value="Absent">Absent</option>
+                  <option value="Late">Late</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn-red" onclick="markTrainerAttendance()">Submit Trainer Attendance</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">Today's Trainer Summary</span></div>
+            <div class="tier-row">
+              <span class="tier-left"><i class="fa-solid fa-circle tier-dot" style="background:#4ade80"></i> Present</span>
+              <span class="tier-amount" id="trainer-att-present">0</span>
+            </div>
+            <div class="tier-row">
+              <span class="tier-left"><i class="fa-solid fa-circle tier-dot" style="background:#ef4444"></i> Absent</span>
+              <span class="tier-amount" id="trainer-att-absent">0</span>
+            </div>
+            <div class="tier-row">
+              <span class="tier-left"><i class="fa-solid fa-circle tier-dot" style="background:#f0f0f0"></i> Total</span>
+              <span class="tier-amount" id="trainer-att-total">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px">
+          <div class="card-header"><span class="card-title">Trainer Attendance Logs</span></div>
+          <table>
+            <thead><tr><th>Trainer</th><th>Time In</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="trainer-attendance-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TRAINERS ===== -->
+    <div class="page" id="page-trainers">
+      <div class="page-header">
+        <h2>Trainer Management</h2>
+        <p>Manage trainers, specializations and assigned members</p>
+      </div>
+
+      <div class="trainer-grid" id="trainer-grid"></div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-header"><span class="card-title">Add New Trainer</span></div>
+        <div class="form-row">
+          <div class="form-group"><label>Full Name</label><input type="text" id="t-name" placeholder="Enter trainer name"/></div>
+          <div class="form-group">
+            <label>Specialization</label>
+            <select id="t-spec">
+              <option value="">Select specialization</option>
+              <option>Weight Training</option><option>Cardio &amp; Endurance</option>
+              <option>Yoga &amp; Flexibility</option><option>CrossFit</option><option>Nutrition</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Phone</label><input type="text" id="t-phone" placeholder="Enter phone number"/></div>
+          <div class="form-group"><label>Monthly Salary (Rs)</label><input type="number" id="t-salary" placeholder="Enter salary"/></div>
+        </div>
+        <button class="btn-red" onclick="addTrainer()"><i class="fa-solid fa-plus"></i> Add Trainer</button>
+      </div>
+    </div>
+
+    <!-- ===== FINANCE ===== -->
+    <div class="page" id="page-finance">
+      <div class="page-header">
+        <h2>Financial Ledger</h2>
+        <p>Automated fee engine — billing by membership tier</p>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchFinanceTab('members', this)">Members Finance</button>
+        <button class="tab-btn" onclick="switchFinanceTab('trainers', this)">Trainer Salaries</button>
+        <button class="tab-btn" onclick="switchFinanceTab('online', this)">Online Payment</button>
+      </div>
+
+      <!-- Members Finance -->
+      <div id="finance-members-section">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-arrow-down"></i></div>
+            <div class="stat-value" id="finance-total-collected">Rs 0</div>
+            <div class="stat-label">Total Collected</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+            <div class="stat-value" id="finance-pending-dues">Rs 0</div>
+            <div class="stat-label">Pending Dues</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-calendar"></i></div>
+            <div class="stat-value" id="finance-expected-month">Rs 0</div>
+            <div class="stat-label">Expected (Month)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-percent"></i></div>
+            <div class="stat-value" id="finance-collection-rate">0%</div>
+            <div class="stat-label">Collection Rate</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Recent Payments</span></div>
+            <div id="finance-payment-list">
+              <div class="payment-item">
+                <div class="payment-left"><div class="p-icon"><i class="fa-solid fa-credit-card"></i></div><div><div class="p-name">No payments yet</div><div class="p-date">Add payment to see history</div></div></div>
+                <div class="p-amount">Rs 0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">Fee Engine — Tier Rates</span></div>
+            <div class="tier-row">
+              <div class="tier-left"><div class="tier-dot" style="background:#fbbf24"></div><div><div class="tier-name">VIP</div><div class="tier-count" id="finance-vip-count">0</div></div></div>
+              <div class="tier-amount" id="finance-vip-amount" style="color:#fbbf24">Rs 5,000</div>
+            </div>
+            <div class="tier-row">
+              <div class="tier-left"><div class="tier-dot" style="background:#f97316"></div><div><div class="tier-name">Gold</div><div class="tier-count" id="finance-gold-count">0</div></div></div>
+              <div class="tier-amount" id="finance-gold-amount" style="color:#f97316">Rs 3,000</div>
+            </div>
+            <div class="tier-row">
+              <div class="tier-left"><div class="tier-dot" style="background:#60a5fa"></div><div><div class="tier-name">Basic</div><div class="tier-count" id="finance-basic-count">0</div></div></div>
+              <div class="tier-amount" id="finance-basic-amount" style="color:#60a5fa">Rs 1,500</div>
+            </div>
+            <div style="margin-top:16px">
+              <button class="btn-red" style="width:100%" onclick="runFeeCalculation()"><i class="fa-solid fa-bolt"></i> Run Auto Fee Calculation</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-header"><span class="card-title">Record Cash/Manual Payment</span></div>
+          <div class="form-row">
+            <div class="form-group"><label>Member</label><select id="payment-name" onchange="setPaymentAmountByMember()"><option value="">Select member</option></select></div>
+            <div class="form-group"><label>Amount (Rs)</label><input type="number" id="payment-amount" placeholder="Enter amount"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Payment Type</label><select id="payment-type"><option value="Collected">Collected</option><option value="Pending">Pending</option></select></div>
+            <div class="form-group"><label>Date</label><input type="date" id="payment-date"/></div>
+          </div>
+          <button class="btn-red" onclick="addPayment()"><i class="fa-solid fa-money-bill"></i> Record Payment &amp; Generate Receipt</button>
+        </div>
+      </div>
+
+      <!-- Trainer Salaries -->
+      <div id="finance-trainers-section" style="display:none">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-value" id="trainer-total-count">0</div>
+            <div class="stat-label">Total Trainers</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-money-bill"></i></div>
+            <div class="stat-value" id="trainer-total-salary">Rs 0</div>
+            <div class="stat-label">Total Salary Liability</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-check-circle"></i></div>
+            <div class="stat-value" id="trainer-paid-count">0</div>
+            <div class="stat-label">Salaries Paid</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+            <div class="stat-value" id="trainer-pending-salary">Rs 0</div>
+            <div class="stat-label">Pending Salaries</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-header"><span class="card-title">Trainer Salary Ledger</span></div>
+          <table>
+            <thead><tr><th>Trainer</th><th>Specialization</th><th>Monthly Salary</th><th>Status</th><th>Last Paid</th><th>Action</th></tr></thead>
+            <tbody id="trainer-salary-list"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Online Payment -->
+      <div id="finance-online-section" style="display:none">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Online Payment Portal</span></div>
+          <div class="form-row">
+            <div class="form-group"><label>Select Member</label><select id="online-payment-member" onchange="setOnlinePaymentAmount()"><option value="">Select member</option></select></div>
+            <div class="form-group"><label>Amount (Rs)</label><input type="number" id="online-payment-amount" placeholder="Auto-filled by tier"/></div>
+          </div>
+          <div class="form-group" style="margin-bottom:16px">
+            <label>Select Payment Method</label>
+            <div class="payment-methods">
+              <div class="pmethod selected" onclick="selectPayMethod(this, 'EasyPaisa')">
+                <i class="fa-solid fa-mobile-screen"></i>
+                <strong>EasyPaisa</strong>
+                <span>Mobile Wallet</span>
+              </div>
+              <div class="pmethod" onclick="selectPayMethod(this, 'JazzCash')">
+                <i class="fa-solid fa-sim-card"></i>
+                <strong>JazzCash</strong>
+                <span>Mobile Wallet</span>
+              </div>
+              <div class="pmethod" onclick="selectPayMethod(this, 'Bank Transfer')">
+                <i class="fa-solid fa-building-columns"></i>
+                <strong>Bank Transfer</strong>
+                <span>Direct Bank</span>
+              </div>
+              <div class="pmethod" onclick="selectPayMethod(this, 'Card')">
+                <i class="fa-solid fa-credit-card"></i>
+                <strong>Debit/Credit Card</strong>
+                <span>Visa / Mastercard</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-group" id="account-info-box" style="background:rgba(255,255,255,.04);padding:12px;border-radius:8px;margin-bottom:16px;font-size:.82rem;color:var(--muted)">
+            <i class="fa-solid fa-info-circle"></i> EasyPaisa Account: <strong style="color:var(--text)">0300-1234567</strong> | Name: X FITNESS GYM
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Transaction ID / Reference</label><input type="text" id="online-txn-id" placeholder="e.g. EP123456789"/></div>
+            <div class="form-group"><label>Payment Date</label><input type="date" id="online-payment-date"/></div>
+          </div>
+          <button class="btn-red" onclick="processOnlinePayment()"><i class="fa-solid fa-shield-check"></i> Verify &amp; Process Payment</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== HEALTH ===== -->
+    <div class="page" id="page-health">
+      <div class="page-header">
+        <h2>Health Analytics</h2>
+        <p>BMI tracking and member progress — HealthMetric Module</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">BMI Calculator</span></div>
+          <div class="form-row">
+            <div class="form-group"><label>Select Member</label><select id="health-member"><option value="">Select member</option></select></div>
+            <div class="form-group"><label>Weight (kg)</label><input type="number" placeholder="Enter weight" id="weight"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Height (cm)</label><input type="number" placeholder="Enter height" id="height"/></div>
+            <div class="form-group"><label>Age</label><input type="number" placeholder="Enter age"/></div>
+          </div>
+          <button class="btn-red" onclick="calcBMI()"><i class="fa-solid fa-calculator"></i> Calculate BMI</button>
+          <div id="bmi-result" class="bmi-result" style="display:none">
+            <div style="font-size:0.75rem;color:var(--muted)">BMI Result</div>
+            <div id="bmi-num" class="bmi-result-num"></div>
+            <div id="bmi-cat" class="bmi-result-cat"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Member BMI Overview</span></div>
+          <div class="bmi-grid" id="bmi-overview-grid"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <div class="card-header"><span class="card-title">Member Progress Tracking</span><span class="card-action">Add Record</span></div>
+        <table>
+          <thead><tr><th>Member</th><th>Start Weight</th><th>Current Weight</th><th>Change</th><th>BMI</th><th>Goal</th><th>Progress</th></tr></thead>
+          <tbody id="progress-tracking-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MEMBER CONTROL -->
+    <div class="page" id="page-member-control">
+      <div class="card control-panel-card">
+        <div class="panel-header">
+          <h3><i class="fa-solid fa-id-card-clip"></i> MEMBER PROFILE CONTROL</h3>
+          <span class="status-badge paid">SYSTEM STATUS: ACTIVE</span>
+        </div>
+        <div class="member-data-grid">
+          <div class="data-row"><strong>NAME:</strong> <span id="p-name">—</span></div>
+          <div class="data-row"><strong>ID:</strong> <span id="p-id">—</span></div>
+          <div class="data-row"><strong>PLAN:</strong> <span class="plan-tag">—</span></div>
+          <div class="data-row"><strong>STATUS:</strong> <span class="status-text">—</span></div>
+          <div class="data-row"><strong>BMI:</strong> <span id="p-bmi">Not calculated</span></div>
+          <div class="data-row"><strong>EXPIRY:</strong> <span id="p-expiry">—</span></div>
+        </div>
+        <div class="control-actions-list">
+          <button class="ctrl-btn" onclick="openHealthModal()"><span class="btn-num">1.</span> Update Fitness Metrics</button>
+          <button class="ctrl-btn" onclick="openPlanModal()"><span class="btn-num">2.</span> Renew / Change Membership</button>
+          <button class="ctrl-btn" onclick="openTrainerModal()"><span class="btn-num">3.</span> Assign Personal Trainer</button>
+          <button class="ctrl-btn back" onclick="showPage('dashboard')"><span class="btn-num">4.</span> Back to Main Dashboard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS ===== -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <h2>Settings</h2>
+        <p>System configuration and preferences</p>
+      </div>
+
+      <!-- SETTINGS LAYOUT -->
+      <div class="settings-layout">
+
+        <!-- LEFT: Settings Sidebar Nav -->
+        <div class="settings-sidenav">
+          <div class="settings-nav-item active" onclick="switchSettingsTab('account', this)">
+            <i class="fa-solid fa-user-circle"></i>
+            <span>Account Settings</span>
+          </div>
+          <div class="settings-nav-item" onclick="switchSettingsTab('membership', this)">
+            <i class="fa-solid fa-id-card"></i>
+            <span>Membership Settings</span>
+          </div>
+          <div class="settings-nav-item" onclick="switchSettingsTab('notifications', this)">
+            <i class="fa-solid fa-bell"></i>
+            <span>Notification Settings</span>
+          </div>
+          <div class="settings-nav-item" onclick="switchSettingsTab('security', this)">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Security Settings</span>
+          </div>
+          <div class="settings-nav-item" onclick="switchSettingsTab('invoice', this)">
+            <i class="fa-solid fa-file-invoice"></i>
+            <span>Invoice Settings</span>
+          </div>
+          <div class="settings-nav-item" onclick="switchSettingsTab('backup', this)">
+            <i class="fa-solid fa-database"></i>
+            <span>Backup Data</span>
+          </div>
+        </div>
+
+        <!-- RIGHT: Settings Content Panels -->
+        <div class="settings-content">
+
+          <!-- ═══ ACCOUNT SETTINGS ═══ -->
+          <div class="settings-panel active" id="stab-account">
+            <div class="settings-panel-header">
+              <i class="fa-solid fa-user-circle"></i>
+              <div>
+                <h3>Account Settings</h3>
+                <p>Manage your gym profile and login credentials</p>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-building"></i> Gym Information</div>
+              <div class="form-row">
+                <div class="form-group"><label>Gym Name</label><input type="text" id="settings-gym-name" placeholder="X FITNESS"/></div>
+                <div class="form-group"><label>Contact Number</label><input type="text" id="settings-contact" placeholder="0300-0000000"/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>Address</label><input type="text" id="settings-address" placeholder="City, Pakistan"/></div>
+                <div class="form-group"><label>Email</label><input type="email" id="settings-email" placeholder="gym@xfitness.pk"/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>EasyPaisa Number</label><input type="text" id="settings-easypaisa" placeholder="0300-XXXXXXX"/></div>
+                <div class="form-group"><label>JazzCash Number</label><input type="text" id="settings-jazzcash" placeholder="0300-XXXXXXX"/></div>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-pen-to-square"></i> Change Username</div>
+              <div class="form-row">
+                <div class="form-group"><label>Current Username</label><input type="text" placeholder="admin" id="cur-username"/></div>
+                <div class="form-group"><label>New Username</label><input type="text" placeholder="Enter new username" id="new-username"/></div>
+              </div>
+              <button class="btn-settings-save" onclick="saveUsername()"><i class="fa-solid fa-check"></i> Update Username</button>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-lock"></i> Change Password</div>
+              <div class="form-row">
+                <div class="form-group"><label>Current Password</label><input type="password" placeholder="••••••••" id="cur-password"/></div>
+                <div class="form-group"><label>New Password</label><input type="password" placeholder="••••••••" id="new-password"/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>Confirm New Password</label><input type="password" placeholder="••••••••" id="confirm-password"/></div>
+              </div>
+              <div class="password-strength" id="pwd-strength-bar" style="display:none">
+                <div class="pwd-bar"><div id="pwd-fill" class="pwd-fill"></div></div>
+                <span id="pwd-strength-label">Weak</span>
+              </div>
+              <button class="btn-settings-save" onclick="changePassword()"><i class="fa-solid fa-key"></i> Update Password</button>
+            </div>
+
+            <div class="settings-save-row">
+              <button class="btn-red" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk"></i> Save All Changes</button>
+            </div>
+          </div>
+
+          <!-- ═══ MEMBERSHIP SETTINGS ═══ -->
+          <div class="settings-panel" id="stab-membership">
+            <div class="settings-panel-header">
+              <i class="fa-solid fa-id-card"></i>
+              <div>
+                <h3>Membership Settings</h3>
+                <p>Configure membership plans, fees and expiry rules</p>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-calendar-days"></i> Membership Duration</div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Default Duration</label>
+                  <select id="mem-default-duration">
+                    <option value="1">1 Month</option>
+                    <option value="3">3 Months</option>
+                    <option value="6">6 Months</option>
+                    <option value="12">12 Months (Annual)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Grace Period (Days)</label>
+                  <input type="number" placeholder="7" id="mem-grace-period"/>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Membership Start</label>
+                  <select id="mem-start-type">
+                    <option>From Join Date</option>
+                    <option>From 1st of Month</option>
+                    <option>Custom Date</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-tags"></i> Fee Structure</div>
+              <div class="fee-table">
+                <div class="fee-row fee-header">
+                  <span>Plan Name</span><span>Duration</span><span>Fee (Rs)</span><span>Action</span>
+                </div>
+                <div class="fee-row">
+                  <span><input type="text" value="Basic" class="fee-input"/></span>
+                  <span><input type="text" value="1 Month" class="fee-input"/></span>
+                  <span><input type="number" value="2500" class="fee-input"/></span>
+                  <span><button class="fee-del-btn" onclick="this.closest('.fee-row').remove()"><i class="fa-solid fa-trash"></i></button></span>
+                </div>
+                <div class="fee-row">
+                  <span><input type="text" value="Standard" class="fee-input"/></span>
+                  <span><input type="text" value="3 Months" class="fee-input"/></span>
+                  <span><input type="number" value="6500" class="fee-input"/></span>
+                  <span><button class="fee-del-btn" onclick="this.closest('.fee-row').remove()"><i class="fa-solid fa-trash"></i></button></span>
+                </div>
+                <div class="fee-row">
+                  <span><input type="text" value="Premium" class="fee-input"/></span>
+                  <span><input type="text" value="12 Months" class="fee-input"/></span>
+                  <span><input type="number" value="22000" class="fee-input"/></span>
+                  <span><button class="fee-del-btn" onclick="this.closest('.fee-row').remove()"><i class="fa-solid fa-trash"></i></button></span>
+                </div>
+              </div>
+              <button class="btn-settings-outline" onclick="addFeeRow()"><i class="fa-solid fa-plus"></i> Add Plan</button>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-triangle-exclamation"></i> Auto Expiry Alert</div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <span>Enable Auto Expiry Alerts</span>
+                  <small>Automatically alert when membership is about to expire</small>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="auto-expiry-toggle" checked/>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="form-row" style="margin-top:12px">
+                <div class="form-group"><label>Alert Before (Days)</label><input type="number" value="7" id="expiry-alert-days"/></div>
+                <div class="form-group"><label>Second Alert (Days)</label><input type="number" value="3" id="expiry-alert-days2"/></div>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-percent"></i> Discount Settings</div>
+              <div class="form-row">
+                <div class="form-group"><label>Student Discount (%)</label><input type="number" placeholder="10" id="disc-student"/></div>
+                <div class="form-group"><label>Senior Citizen Discount (%)</label><input type="number" placeholder="15" id="disc-senior"/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>Referral Discount (%)</label><input type="number" placeholder="5" id="disc-referral"/></div>
+                <div class="form-group"><label>Annual Plan Discount (%)</label><input type="number" placeholder="20" id="disc-annual"/></div>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <span>Allow Manual Discount Override</span>
+                  <small>Let admins apply custom discounts during payment</small>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="manual-disc-toggle" checked/>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-save-row">
+              <button class="btn-red" onclick="saveMembershipSettings()"><i class="fa-solid fa-floppy-disk"></i> Save Membership Settings</button>
+            </div>
+          </div>
+
+          <!-- ═══ NOTIFICATION SETTINGS ═══ -->
+          <div class="settings-panel" id="stab-notifications">
+            <div class="settings-panel-header">
+              <i class="fa-solid fa-bell"></i>
+              <div>
+                <h3>Notification Settings</h3>
+                <p>Configure alerts and communication preferences</p>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-envelope"></i> Email Notifications</div>
+              <div class="toggle-row">
+                <div class="toggle-info"><span>Enable Email Notifications</span><small>Send automated emails to members</small></div>
+                <label class="toggle-switch"><input type="checkbox" id="email-notif-toggle" checked/><span class="toggle-slider"></span></label>
+              </div>
+              <div class="form-row" style="margin-top:12px">
+                <div class="form-group"><label>SMTP Host</label><input type="text" placeholder="smtp.gmail.com" id="smtp-host"/></div>
+                <div class="form-group"><label>SMTP Port</label><input type="number" placeholder="587" id="smtp-port"/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>Email Address</label><input type="email" placeholder="noreply@xfitness.pk" id="smtp-email"/></div>
+                <div class="form-group"><label>Email Password</label><input type="password" placeholder="••••••••" id="smtp-pass"/></div>
+              </div>
+              <button class="btn-settings-outline" onclick="testEmailNotif()"><i class="fa-solid fa-paper-plane"></i> Send Test Email</button>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-comment-sms"></i> SMS Alerts</div>
+              <div class="toggle-row">
+                <div class="toggle-info"><span>Enable SMS Alerts</span><small>Send SMS to members via gateway</small></div>
+                <label class="toggle-switch"><input type="checkbox" id="sms-toggle"/><span class="toggle-slider"></span></label>
+              </div>
+              <div class="form-row" style="margin-top:12px">
+                <div class="form-group"><label>SMS Gateway API Key</label><input type="text" placeholder="Enter API Key" id="sms-api-key"/></div>
+                <div class="form-group"><label>Sender Name</label><input type="text" placeholder="XFITNESS" id="sms-sender"/></div>
+              </div>
+              <button class="btn-settings-outline" onclick="testSMSAlert()"><i class="fa-solid fa-mobile-screen"></i> Send Test SMS</button>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-clock-rotate-left"></i> Membership Reminder</div>
+              <div class="toggle-row">
+                <div class="toggle-info"><span>Membership Expiry Reminder</span><small>Remind members before expiry</small></div>
+                <label class="toggle-switch"><input type="checkbox" id="mem-reminder-toggle" checked/><span class="toggle-slider"></span></label>
+              </div>
+              <div class="form-row" style="margin-top:12px">
+                <div class="form-group"><label>Remind Before (Days)</label><input type="number" value="7" id="remind-days"/></div>
+                <div class="form-group"><label>Reminder Channel</label>
+                  <select id="remind-channel">
+                    <option>Email + SMS</option>
+                    <option>Email Only</option>
+                    <option>SMS Only</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group"><label>Reminder Message Template</label>
+                <textarea id="remind-template" rows="3" placeholder="Dear {name}, your membership expires on {date}. Renew now to continue enjoying X FITNESS benefits."></textarea>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-money-check-dollar"></i> Payment Reminder</div>
+              <div class="toggle-row">
+                <div class="toggle-info"><span>Payment Due Reminder</span><small>Alert members about pending payments</small></div>
+                <label class="toggle-switch"><input type="checkbox" id="pay-reminder-toggle" checked/><span class="toggle-slider"></span></label>
+              </div>
+              <div class="form-row" style="margin-top:12px">
+                <div class="form-group"><label>Remind After Due (Days)</label><input type="number" value="3" id="pay-remind-days"/></div>
+                <div class="form-group"><label>Max Reminders</label><input type="number" value="3" id="pay-remind-max"/></div>
+              </div>
+              <div class="form-group"><label>Payment Reminder Template</label>
+                <textarea id="pay-remind-template" rows="3" placeholder="Dear {name}, your payment of Rs.{amount} is pending. Please clear dues to avoid service interruption."></textarea>
+              </div>
+            </div>
+
+            <div class="settings-save-row">
+              <button class="btn-red" onclick="saveNotificationSettings()"><i class="fa-solid fa-floppy-disk"></i> Save Notification Settings</button>
+            </div>
+          </div>
+
+          <!-- ═══ SECURITY SETTINGS ═══ -->
+          <div class="settings-panel" id="stab-security">
+            <div class="settings-panel-header">
+              <i class="fa-solid fa-shield-halved"></i>
+              <div>
+                <h3>Security Settings</h3>
+                <p>Protect your account and monitor access</p>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-mobile-screen-button"></i> Two-Step Verification</div>
+              <div class="toggle-row">
+                <div class="toggle-info"><span>Enable 2-Step Verification</span><small>Add extra security layer to your admin login</small></div>
+                <label class="toggle-switch"><input type="checkbox" id="twostep-toggle"/><span class="toggle-slider"></span></label>
+              </div>
+              <div class="twostep-options" id="twostep-options" style="margin-top:14px; display:none">
+                <div class="form-row">
+                  <div class="form-group"><label>Verification Method</label>
+                    <select id="twostep-method">
+                      <option>SMS OTP</option>
+                      <option>Email OTP</option>
+                      <option>Authenticator App</option>
+                    </select>
+                  </div>
+                  <div class="form-group"><label>Phone for OTP</label><input type="text" placeholder="0300-XXXXXXX" id="twostep-phone"/></div>
+                </div>
+                <button class="btn-settings-outline" onclick="setupTwoStep()"><i class="fa-solid fa-qrcode"></i> Setup & Verify</button>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-list-check"></i> Login Activity</div>
+              <div class="login-activity-list" id="login-activity-list">
+                <div class="activity-entry">
+                  <div class="act-icon success"><i class="fa-solid fa-circle-check"></i></div>
+                  <div class="act-info">
+                    <strong>Login Successful</strong>
+                    <span>Today, 09:14 AM — Chrome, Windows · Faisalabad</span>
+                  </div>
+                  <div class="act-badge current">Current</div>
+                </div>
+                <div class="activity-entry">
+                  <div class="act-icon success"><i class="fa-solid fa-circle-check"></i></div>
+                  <div class="act-info">
+                    <strong>Login Successful</strong>
+                    <span>Yesterday, 06:30 PM — Firefox, Windows · Faisalabad</span>
+                  </div>
+                </div>
+                <div class="activity-entry">
+                  <div class="act-icon fail"><i class="fa-solid fa-circle-xmark"></i></div>
+                  <div class="act-info">
+                    <strong>Failed Login Attempt</strong>
+                    <span>2 days ago, 11:22 PM — Unknown Device · Lahore</span>
+                  </div>
+                  <div class="act-badge danger">Suspicious</div>
+                </div>
+                <div class="activity-entry">
+                  <div class="act-icon success"><i class="fa-solid fa-circle-check"></i></div>
+                  <div class="act-info">
+                    <strong>Login Successful</strong>
+                    <span>3 days ago, 08:50 AM — Mobile Safari · Faisalabad</span>
+                  </div>
+                </div>
+              </div>
+              <button class="btn-settings-outline" style="margin-top:10px" onclick="loadMoreActivity()"><i class="fa-solid fa-rotate"></i> Load More Activity</button>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-right-from-bracket"></i> Logout All Devices</div>
+              <div class="danger-zone-card">
+                <div class="danger-info">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                  <div>
+                    <strong>Logout from all active sessions</strong>
+                    <p>This will immediately end all active sessions across all devices. You'll need to login again.</p>
+                  </div>
+                </div>
+                <button class="btn-danger" onclick="logoutAllDevices()"><i class="fa-solid fa-power-off"></i> Logout All Devices</button>
+              </div>
+            </div>
+
+            <div class="settings-save-row">
+              <button class="btn-red" onclick="saveSecuritySettings()"><i class="fa-solid fa-floppy-disk"></i> Save Security Settings</button>
+            </div>
+          </div>
+
+          <!-- ═══ INVOICE SETTINGS ═══ -->
+          <div class="settings-panel" id="stab-invoice">
+            <div class="settings-panel-header">
+              <i class="fa-solid fa-file-invoice"></i>
+              <div>
+                <h3>Invoice Settings</h3>
+                <p>Customize receipts and invoice format</p>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-sliders"></i> Invoice Configuration</div>
+              <div class="form-row">
+                <div class="form-group"><label>Invoice Prefix</label><input type="text" placeholder="XFIT-" id="inv-prefix"/></div>
+                <div class="form-group"><label>Starting Number</label><input type="number" placeholder="1001" id="inv-start-num"/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>Currency Symbol</label><input type="text" value="Rs" id="inv-currency"/></div>
+                <div class="form-group"><label>Tax (%)</label><input type="number" placeholder="0" id="inv-tax"/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>Payment Due Days</label><input type="number" placeholder="7" id="inv-due-days"/></div>
+                <div class="form-group"><label>Invoice Footer Note</label><input type="text" placeholder="Thank you for choosing X FITNESS!" id="inv-footer"/></div>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-toggle-on"></i> Invoice Options</div>
+              <div class="toggle-row">
+                <div class="toggle-info"><span>Show Logo on Invoice</span><small>Display gym logo on printed receipts</small></div>
+                <label class="toggle-switch"><input type="checkbox" id="inv-logo" checked/><span class="toggle-slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><span>Show Member Photo</span><small>Include member photo on invoice</small></div>
+                <label class="toggle-switch"><input type="checkbox" id="inv-photo"/><span class="toggle-slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><span>Auto-send Invoice via Email</span><small>Automatically email invoice after payment</small></div>
+                <label class="toggle-switch"><input type="checkbox" id="inv-auto-email" checked/><span class="toggle-slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info"><span>Show QR Code on Invoice</span><small>Add payment QR code for EasyPaisa/JazzCash</small></div>
+                <label class="toggle-switch"><input type="checkbox" id="inv-qr" checked/><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-eye"></i> Invoice Preview</div>
+              <div class="invoice-preview-box">
+                <div class="inv-prev-header">
+                  <div class="inv-prev-logo">X<span>FITNESS</span></div>
+                  <div class="inv-prev-info">
+                    <div class="inv-prev-title">INVOICE</div>
+                    <div class="inv-prev-num">#XFIT-1001</div>
+                  </div>
+                </div>
+                <div class="inv-prev-row"><span>Member:</span><span>Muhammad Ali</span></div>
+                <div class="inv-prev-row"><span>Plan:</span><span>Premium - 1 Month</span></div>
+                <div class="inv-prev-row"><span>Amount:</span><span>Rs. 2,500</span></div>
+                <div class="inv-prev-row inv-prev-total"><span>Total:</span><span>Rs. 2,500</span></div>
+                <div class="inv-prev-footer">Thank you for choosing X FITNESS!</div>
+              </div>
+            </div>
+
+            <div class="settings-save-row">
+              <button class="btn-red" onclick="saveInvoiceSettings()"><i class="fa-solid fa-floppy-disk"></i> Save Invoice Settings</button>
+            </div>
+          </div>
+
+          <!-- ═══ BACKUP DATA ═══ -->
+          <div class="settings-panel" id="stab-backup">
+            <div class="settings-panel-header">
+              <i class="fa-solid fa-database"></i>
+              <div>
+                <h3>Backup Data</h3>
+                <p>Secure your data and manage exports</p>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-hard-drive"></i> Backup Database</div>
+              <div class="backup-status-card">
+                <div class="backup-status-info">
+                  <i class="fa-solid fa-circle-check" style="color:#4ade80"></i>
+                  <div>
+                    <strong>Last Backup</strong>
+                    <span id="last-backup-time">Today, 06:00 AM — Auto Backup</span>
+                  </div>
+                </div>
+                <div class="backup-size">2.4 MB</div>
+              </div>
+              <div class="toggle-row" style="margin-top:14px">
+                <div class="toggle-info"><span>Auto Backup (Daily)</span><small>Automatically backup database every day at 6:00 AM</small></div>
+                <label class="toggle-switch"><input type="checkbox" id="auto-backup-toggle" checked/><span class="toggle-slider"></span></label>
+              </div>
+              <div class="form-row" style="margin-top:12px">
+                <div class="form-group"><label>Backup Frequency</label>
+                  <select id="backup-freq">
+                    <option>Daily</option>
+                    <option>Weekly</option>
+                    <option>Monthly</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>Keep Last (Backups)</label><input type="number" value="10" id="backup-keep"/></div>
+              </div>
+              <div class="backup-actions">
+                <button class="btn-backup" onclick="backupNow()"><i class="fa-solid fa-floppy-disk"></i> Backup Now</button>
+                <button class="btn-backup-outline" onclick="downloadBackup()"><i class="fa-solid fa-download"></i> Download Backup</button>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-rotate-left"></i> Restore Data</div>
+              <div class="danger-zone-card warning-card">
+                <div class="danger-info">
+                  <i class="fa-solid fa-triangle-exclamation" style="color:#fbbf24"></i>
+                  <div>
+                    <strong>Restore from Backup</strong>
+                    <p>This will overwrite all current data. This action cannot be undone. Make sure to create a backup first.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="restore-upload-area" id="restore-drop-area" onclick="document.getElementById('restore-file-input').click()">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <p>Click to select backup file or drag & drop</p>
+                <small>.json backup files only</small>
+                <input type="file" id="restore-file-input" accept=".json" style="display:none" onchange="handleRestoreFile(this)"/>
+              </div>
+              <div id="restore-file-name" style="display:none; margin-top:8px; font-size:.82rem; color:var(--accent)"></div>
+              <button class="btn-danger" style="margin-top:12px" onclick="restoreData()"><i class="fa-solid fa-rotate-left"></i> Restore Data</button>
+            </div>
+
+            <div class="settings-section">
+              <div class="settings-section-title"><i class="fa-solid fa-file-export"></i> Export Reports</div>
+              <div class="export-grid">
+                <div class="export-card" onclick="exportReport('members')">
+                  <i class="fa-solid fa-users"></i>
+                  <span>Members List</span>
+                  <small>CSV / Excel</small>
+                </div>
+                <div class="export-card" onclick="exportReport('payments')">
+                  <i class="fa-solid fa-money-bill-wave"></i>
+                  <span>Payment Report</span>
+                  <small>CSV / Excel</small>
+                </div>
+                <div class="export-card" onclick="exportReport('attendance')">
+                  <i class="fa-solid fa-calendar-check"></i>
+                  <span>Attendance Log</span>
+                  <small>CSV / Excel</small>
+                </div>
+                <div class="export-card" onclick="exportReport('trainers')">
+                  <i class="fa-solid fa-dumbbell"></i>
+                  <span>Trainers Report</span>
+                  <small>CSV / Excel</small>
+                </div>
+                <div class="export-card" onclick="exportReport('health')">
+                  <i class="fa-solid fa-heart-pulse"></i>
+                  <span>Health Analytics</span>
+                  <small>CSV / Excel</small>
+                </div>
+                <div class="export-card" onclick="exportReport('full')">
+                  <i class="fa-solid fa-database"></i>
+                  <span>Full Data Export</span>
+                  <small>JSON</small>
+                </div>
+              </div>
+              <div class="form-row" style="margin-top:14px">
+                <div class="form-group"><label>Export Format</label>
+                  <select id="export-format">
+                    <option>CSV</option>
+                    <option>Excel (.xlsx)</option>
+                    <option>JSON</option>
+                    <option>PDF</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>Date Range</label>
+                  <select id="export-range">
+                    <option>This Month</option>
+                    <option>Last 3 Months</option>
+                    <option>This Year</option>
+                    <option>All Time</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- end settings-content -->
+      </div><!-- end settings-layout -->
+    </div>
+
+    <!-- LOGS PAGE -->
+    <div class="page" id="page-logs">
+      <div class="page-header">
+        <h2><i class="fa-solid fa-terminal"></i> SYSTEM LOGS</h2>
+        <p>Real-time security and activity tracking</p>
+      </div>
+      <div class="card">
+        <table class="logs-table">
+          <thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Status</th></tr></thead>
+          <tbody id="logs-list"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end main -->
+
+<script src="dashboard.js"></script>
+
+<!-- ===== MODALS ===== -->
+<div id="healthModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-heartbeat"></i> Update Fitness Metrics</h3>
+      <span class="modal-close" onclick="closeModal('healthModal')">&times;</span>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Select Member</label><select id="health-member-select" onchange="loadMemberHealthData()"><option value="">Choose member...</option></select></div>
+      <div class="form-group"><label>Weight (kg)</label><input type="number" id="modal-weight" step="0.1" placeholder="Enter weight"></div>
+      <div class="form-group"><label>Height (cm)</label><input type="number" id="modal-height" placeholder="Enter height"></div>
+      <div class="form-group"><label>BMI Result</label>
+        <div class="bmi-display"><span id="modal-bmi">0.0</span> - <span id="modal-bmi-status">Normal</span></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('healthModal')">Cancel</button>
+      <button class="btn-red" onclick="saveHealthMetrics()">Save Metrics</button>
+    </div>
+  </div>
+</div>
+
+<div id="planModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-credit-card"></i> Renew / Change Membership</h3>
+      <span class="modal-close" onclick="closeModal('planModal')">&times;</span>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Select Member</label><select id="plan-member-select" onchange="loadMemberPlanData()"><option value="">Choose member...</option></select></div>
+      <div class="form-group"><label>Current Plan</label><input type="text" id="current-plan" readonly></div>
+      <div class="form-group"><label>New Plan</label>
+        <select id="new-plan"><option value="Basic">Basic - Rs 1500</option><option value="Gold">Gold - Rs 3000</option><option value="VIP">VIP - Rs 5000</option></select>
+      </div>
+      <div class="form-group"><label>Payment Status</label>
+        <select id="plan-payment-status"><option value="Collected">Collected</option><option value="Pending">Pending</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('planModal')">Cancel</button>
+      <button class="btn-red" onclick="saveMembershipChange()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div id="trainerModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-user-tie"></i> Assign Personal Trainer</h3>
+      <span class="modal-close" onclick="closeModal('trainerModal')">&times;</span>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Select Member</label><select id="trainer-member-select" onchange="loadMemberTrainerData()"><option value="">Choose member...</option></select></div>
+      <div class="form-group"><label>Current Trainer</label><input type="text" id="current-trainer" readonly></div>
+      <div class="form-group"><label>Assign Trainer</label><select id="assign-trainer"><option value="">Unassign</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('trainerModal')">Cancel</button>
+      <button class="btn-red" onclick="saveTrainerAssignment()">Save Assignment</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="receipt-modal" id="receiptModal">
+  <div class="receipt-box">
+    <div class="receipt-header">
+      <h2>X FITNESS GYM</h2>
+      <p id="r-gym-address">Gym Address, City, Pakistan</p>
+      <p id="r-gym-contact">Contact: 0300-0000000</p>
+      <p style="margin-top:8px;font-size:.75rem;color:#888">OFFICIAL PAYMENT RECEIPT</p>
+    </div>
+    <div class="receipt-row"><strong>Receipt No:</strong><span id="r-receipt-no">—</span></div>
+    <div class="receipt-row"><strong>Date:</strong><span id="r-date">—</span></div>
+    <div class="receipt-row"><strong>Member Name:</strong><span id="r-member">—</span></div>
+    <div class="receipt-row"><strong>Membership:</strong><span id="r-tier">—</span></div>
+    <div class="receipt-row"><strong>Payment Method:</strong><span id="r-method">—</span></div>
+    <div class="receipt-row"><strong>Validity:</strong><span id="r-validity">30 Days</span></div>
+    <div class="receipt-total"><span>TOTAL AMOUNT PAID</span><span id="r-amount">Rs 0</span></div>
+    <div class="receipt-footer">
+      Thank you for choosing X FITNESS! 💪<br/>
+      Keep working hard — results are coming!
+    </div>
+    <div class="receipt-actions">
+      <button class="btn-print" onclick="printReceipt()"><i class="fa-solid fa-print"></i> Print</button>
+      <button class="btn-close-receipt" onclick="closeReceiptModal()">Close</button>
+    </div>
+  </div>
+</div>
+<footer>
+    <div class="footer-bottom">
+        <p>© 2026 XFitness – All rights reserved. Developed for academic purposes – University of Agriculture, Faisalabad.</p>
+        <p style="color:var(--muted); font-size:0.82rem">Made by FAHAD ALI SHAHID  | AG# 2024-ag-8281</p>
+    </div>
+</footer>
+</body>
+</html>
