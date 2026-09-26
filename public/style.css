@@ -1,0 +1,266 @@
+/* --- Basic Settings aur Fonts --- */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:#000;
+  height:100vh;
+  width:100vw;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+
+/* --- Bahar wala main dabba (Purple Border aur Shadow ke sath) --- */
+.form-container{
+  position:relative;
+  width:98vw;
+  height:96vh;
+  background:#161616;
+  border:2px solid #a855f7; /* Purple border yahan sy set hota hai */
+  border-radius:14px;
+  box-shadow:0 0 45px rgba(168, 85, 247, 0.4),
+             inset 0 0 20px rgba(168, 85, 247, 0.1);
+  display:flex;
+  overflow:hidden;
+}
+
+/* --- Form ke dono panels (Login aur Register ki jagah) --- */
+.form-panel{
+  width:50%;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  padding:0 8%;
+  color:white;
+  z-index:5;
+  position:relative;
+  transition:0.6s ease;
+}
+
+/* Register panel ko shuru ma screen sy bahar rakhne ke liye */
+.register-panel{
+  position:absolute;
+  right:0;
+  opacity:0;
+  pointer-events:none;
+  transform:translateX(30px);
+}
+
+/* --- Jab Sign Up par click ho to animation chalanay ke liye --- */
+.form-container.active .login-panel{
+  opacity:0;
+  pointer-events:none;
+  transform:translateX(-30px);
+}
+
+.form-container.active .register-panel{
+  opacity:1;
+  pointer-events:auto;
+  transform:translateX(0);
+}
+
+/* --- Headings aur Neeche wala text --- */
+h1{
+  font-size:clamp(1.8rem,3vw,2.8rem);
+  font-weight:700;
+  color:#fff;
+  margin-bottom:30px;
+  letter-spacing:1px;
+}
+
+.switch-text{
+  margin-top:22px;
+  color:#bbb;
+  font-size:0.9rem;
+}
+
+.switch-text span{
+  color:#a855f7; /* Purple color link ke liye */
+  cursor:pointer;
+  font-weight:600;
+}
+
+/* --- Input fields ki styling --- */
+.input-group{
+  position:relative;
+  width:100%;
+  max-width:420px;
+  margin:20px 0;
+  border-bottom:2px solid #444;
+  transition:0.3s;
+}
+
+/* Jab input box par click ho to purple line aye */
+.input-group:focus-within{
+  border-bottom-color:#a855f7; 
+}
+
+.input-group label{
+  display:block;
+  color:#ccc;
+  font-size:0.95rem;
+  margin-bottom:6px;
+}
+
+.input-group input{
+  width:100%;
+  background:transparent;
+  border:none;
+  outline:none;
+  padding:10px 40px 10px 0;
+  color:white;
+  font-size:1.05rem;
+}
+
+.input-group i{
+  position:absolute;
+  right:5px;
+  bottom:12px;
+  font-size:1.2rem;
+  color:#777;
+}
+
+/* --- Button ki design (Purple Gradient ke sath) --- */
+.btn{
+  width:100%;
+  max-width:420px;
+  height:58px;
+  background:linear-gradient(to right,#a855f7,#6b21a8);
+  border:none;
+  border-radius:40px;
+  color:white;
+  font-size:1.15rem;
+  font-weight:700;
+  cursor:pointer;
+  margin-top:30px;
+  letter-spacing:1px;
+  box-shadow:0 5px 20px rgba(168, 85, 247, 0.4);
+  transition:0.2s;
+}
+
+/* Button par mouse le janay par animation */
+.btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 28px rgba(168, 85, 247, 0.6);
+}
+
+/* --- Moving Triangle (Background Purple Shape) --- */
+.toggle-box{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:linear-gradient(160deg, #6b21a8 0%, #4c1d95 55%, #2e1065 100%);
+  clip-path:polygon(40% 0%, 100% 0%, 100% 100%, 83% 100%); /* Triangle ki shape */
+  z-index:10;
+  transition:clip-path 0.75s cubic-bezier(0.645,0.045,0.355,1);
+}
+
+/* Jab switch ho to triangle ki shape badal jaye */
+.form-container.active .toggle-box{
+  clip-path:polygon(0% 0%, 60% 0%, 17% 100%, 0% 100%);
+}
+
+/* --- Info Text Panel (Triangle ke upar wala text) --- */
+.info-panel{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  z-index:20;
+  pointer-events:none;
+  display:flex;
+}
+
+/* Text ko triangle ke center ma rakhne ke liye settings (Positive value = Right, Negative = Left) */
+.content-box{
+  position:absolute;
+  right:0;
+  width:42%; 
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:0 5%;
+  text-align:center;
+  color:white;
+  transition:0.75s cubic-bezier(0.645,0.045,0.355,1);
+  transform: translateX(3%); /* Text ko center balance karne ke liye */
+}
+
+/* Jab switch ho to text left side par chala jaye (Positive value = Right, Negative = Left) */
+.form-container.active .content-box{
+  right:auto;
+  left:0;
+  transform: translateX(-3%);
+}
+
+/* --- Login vs Register ka alag alag text handle karna --- */
+.info-content {
+  position: absolute;
+  transition: 0.5s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Shuru ma register wala text chhupa do */
+.register-content {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* Jab ACTIVE ho to login wala chhupa do aur register wala dikha do */
+.form-container.active .login-content {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+.form-container.active .register-content {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.content-box h2{
+  font-size:clamp(1.8rem,3.5vw,2.8rem);
+  font-weight:800;
+  text-transform:uppercase;
+  margin-bottom:15px;
+}
+
+.content-box p{
+  font-size:clamp(0.8rem,1.2vw,0.95rem);
+  opacity:0.9;
+  max-width:280px;
+  line-height:1.6;
+}
+/* Sirf Register panel ka word adjust karne ke liye */
+.register-panel h1 {
+  margin-top: -10px;   /* Thoda mazeed ooper */
+  margin-left: 5px;    /* Thoda mazeed right */
+}
+/* Sirf Login panel ka word adjust karne ke liye */
+.login-panel h1 {
+  margin-top: -10px;
+  margin-left: 5px;
+}
+/* --- Error message styling (Fix: proper display) --- */
+.error-msg {
+  color: #f87171;
+  font-size: 0.82rem;
+  min-height: 20px;
+  margin-top: 8px;
+  width: 100%;
+  max-width: 420px;
+}
